@@ -1,64 +1,66 @@
 import type { Field, OptionSource } from "./ResourceManager";
-import { paths } from "../services/api";
+import { paths, type Row } from "../api/pessoas";
 
 export const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 export const STATUS = ["Agendado", "Confirmado", "Concluído", "Cancelado"];
 
-export const srcPaciente: OptionSource = { path: paths.pacientes, value: "cpf", label: "nome_completo" };
-export const srcProf: OptionSource = { path: paths.profissionais, value: "cpf", label: "nome_completo" };
-export const srcEstag: OptionSource = { path: paths.estagiarios, value: "cpf", label: "nome_completo", prefix: "Estagiário" };
+const perfil = (p: string) => (r: Row) => r["perfil"] === p;
+
+export const srcPaciente: OptionSource = { path: paths.pacientes, value: "cpf", label: "name", filter: perfil("paciente") };
+export const srcProf: OptionSource = { path: paths.profissionais, value: "cpf", label: "name", filter: perfil("profissional_saude") };
+export const srcEstag: OptionSource = { path: paths.estagiarios, value: "cpf", label: "name", prefix: "Estagiário", filter: perfil("estagiario") };
 export const srcEstab: OptionSource = { path: paths.estabelecimentos, value: "estabelecimento_id", label: "nome" };
 export const srcMed: OptionSource = { path: paths.medicamentos, value: "medicamento_id", label: "nome_medicamento" };
 
 const pessoa = (section = "Dados pessoais"): Field[] => [
   { name: "cpf", label: "CPF", required: true, section },
-  { name: "nome_completo", label: "Nome completo", required: true, section, full: true },
-  { name: "telefone", label: "Telefone", section },
+  { name: "name", label: "Nome completo", required: true, section, full: true },
+  { name: "telephone", label: "Telefone", section, required: true },
 ];
 
 export const endereco = (section = "Endereço"): Field[] => [
-  { name: "logradouro", label: "Logradouro", section, full: true },
-  { name: "numero", label: "Número", section },
+  { name: "logradouro", label: "Logradouro", required: true, section, full: true },
+  { name: "numero", label: "Número", required: true, section },
   { name: "complemento", label: "Complemento", section },
-  { name: "bairro", label: "Bairro", section },
-  { name: "cidade", label: "Cidade", section },
-  { name: "estado", label: "Estado", type: "select", options: UFS, section },
-  { name: "cep", label: "CEP", section },
+  { name: "bairro", label: "Bairro", required: true, section },
+  { name: "cidade", label: "Cidade", required: true, section },
+  { name: "estado", label: "Estado", type: "select", options: UFS, required: true, section },
+  { name: "cep", label: "CEP", required: true, section },
 ];
 
 export const pacienteFields: Field[] = [
   ...pessoa(),
-  { name: "rg", label: "RG", section: "Dados pessoais" },
-  { name: "cartao_sus", label: "Cartão SUS", section: "Dados pessoais" },
-  { name: "data_nascimento", label: "Data de nascimento", type: "date", section: "Dados pessoais" },
-  { name: "genero", label: "Gênero", section: "Dados pessoais" },
-  { name: "sexo_bio", label: "Sexo biológico", type: "select", options: ["Feminino", "Masculino", "Intersexo"], section: "Dados pessoais" },
-  { name: "raca_cor", label: "Raça/cor", type: "select", options: ["Branca", "Preta", "Parda", "Amarela", "Indígena"], section: "Dados socioeconômicos" },
-  { name: "estado_civil", label: "Estado civil", type: "select", options: ["Solteiro(a)", "Casado(a)", "União estável", "Divorciado(a)", "Viúvo(a)"], section: "Dados socioeconômicos" },
-  { name: "escolaridade", label: "Escolaridade", type: "select", options: ["Sem escolaridade", "Fundamental", "Médio", "Superior", "Pós-graduação"], section: "Dados socioeconômicos" },
-  { name: "ocupacao", label: "Ocupação", section: "Dados socioeconômicos" },
-  { name: "renda", label: "Renda (R$)", type: "number", section: "Dados socioeconômicos" },
-  { name: "telefone_contato", label: "Telefone de contato", section: "Dados socioeconômicos" },
+  { name: "rg", label: "RG", required: true, section: "Dados pessoais" },
+  { name: "cartao_sus", label: "Cartão SUS", required: true,  section: "Dados pessoais" },
+  { name: "data_nascimento", label: "Data de nascimento", type: "date", required: true, section: "Dados pessoais" },
+  { name: "genero", label: "Gênero", required: true, section: "Dados pessoais" },
+  { name: "sexo_bio", label: "Sexo biológico", type: "select", options: ["Feminino", "Masculino", "Intersexo"], required: true, section: "Dados pessoais" },
+  { name: "raca_cor", label: "Raça/cor", type: "select", options: ["Branca", "Preta", "Parda", "Amarela", "Indígena"], required: true, section: "Dados socioeconômicos" },
+  { name: "estado_civil", label: "Estado civil", type: "select", options: ["Solteiro(a)", "Casado(a)", "União estável", "Divorciado(a)", "Viúvo(a)"], required: true, section: "Dados socioeconômicos" },
+  { name: "escolaridade", label: "Escolaridade", type: "select", options: ["Sem escolaridade", "Fundamental", "Médio", "Superior", "Pós-graduação"], required: true, section: "Dados socioeconômicos" },
+  { name: "ocupacao", label: "Ocupação", required: true, section: "Dados socioeconômicos" },
+  { name: "renda", label: "Renda (R$)", type: "number", required: true, section: "Dados socioeconômicos" },
+  { name: "telefone_contato", label: "Telefone de contato", required: true, section: "Dados socioeconômicos" },
   ...endereco(),
-  { name: "nome_contato_emergencia", label: "Nome", section: "Contato de emergência", full: true },
-  { name: "telefone_contato_emergencia", label: "Telefone", section: "Contato de emergência" },
-  { name: "relacao_emergencia", label: "Relação", section: "Contato de emergência" },
+  { name: "nome_contato_emergencia", label: "Nome", required: true, section: "Contato de emergência", full: true },
+  { name: "telefone_contato_emergencia", label: "Telefone", required: true, section: "Contato de emergência" },
+  { name: "relacao_emergencia", label: "Relação", required: true, section: "Contato de emergência" },
   { name: "possui_plano_saude", label: "Possui plano de saúde", type: "boolean", section: "Plano de saúde" },
   { name: "operadora", label: "Operadora", section: "Plano de saúde", showIf: (v) => !!v["possui_plano_saude"] },
 ];
 
 export const profissionalFields: Field[] = [
   ...pessoa(),
-  { name: "instituicao_vinculo", label: "Instituição de vínculo", section: "Dados profissionais", full: true },
-  { name: "especialidade", label: "Especialidade", section: "Dados profissionais" },
-  { name: "conselho", label: "Conselho", section: "Dados profissionais" },
-  { name: "numero_registro", label: "Nº de registro", section: "Dados profissionais" },
+  { name: "instituicao_vinculo", label: "Instituição de vínculo", required: true, section: "Dados profissionais", full: true },
+  { name: "especialidade", label: "Especialidade", required: true, section: "Dados profissionais" },
+  { name: "conselho", label: "Conselho", required: true, section: "Dados profissionais" },
+  { name: "numero_registro", label: "Nº de registro", required: true, section: "Dados profissionais" },
 ];
 
 export const estagiarioFields: Field[] = [
   ...pessoa(),
-  { name: "curso", label: "Curso", section: "Formação" },
-  { name: "instituicao_ensino", label: "Instituição de ensino", section: "Formação" },
+  { name: "curso", label: "Curso", required: true, section: "Formação" },
+  { name: "instituicao_ensino", label: "Instituição de ensino", required: true, section: "Formação" },
 ];
 
 export const estabelecimentoFields: Field[] = [

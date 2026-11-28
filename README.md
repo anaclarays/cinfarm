@@ -24,18 +24,19 @@ A solução está sendo estruturada com um backend que deverá expor operações
 
 - **Banco de dados modelado**, com entidades, relacionamentos e integridade referencial — **completo**.
 - **Backend com API CRUD**, conectado ao banco de dados — **completo**: a estrutura Flask está prevista, mas ainda não há rotas ou modelos implementados.
-- **Interface gráfica**, comunicando-se exclusivamente pelos endpoints do backend — **parcial**: nenhum frontend foi encontrado.
+- **Interface gráfica** com navegação e listagens de agenda e cadastros via API. Consulte a [documentação do frontend](apps/frontend/README.md).
 
 ## Executar o ambiente de desenvolvimento
 
 Pré-requisitos: Docker e Docker Compose. Na raiz do repositório, crie o arquivo de configuração local e inicie os serviços:
 
 ```bash
-git clone https://github.com/GabrielCassio/cinfarm.git
+git clone https://github.com/anaclarays/cinfarm.git
 cd cinfarm
 cp .env.example .env
 make up
 make upgrade
+make seed
 ```
 
 Antes do `make up`, abra o `.env` e ajuste as variáveis:
@@ -173,7 +174,7 @@ O SGBD utilizado é o PostgreSQL junto ao pgadmin4. O objetivo é implementar um
 
 ## API
 
-Existe 3 endpoints `[health/, pessoa/, estabelecimentos/]` implementados e documentados da API no repositório.
+Os endpoints existentes são: `[health/, agendamento/, consulta/, estabelecimentos/, medicamento/, pessoa/]` implementados e documentados da API com swagger. para acessá-lo consulte em: <http://localhost:8000/api/docs> ou <http://localhost:8000/api/openapi.json>.
 
 ## Equipe
 
