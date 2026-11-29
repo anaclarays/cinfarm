@@ -8,8 +8,6 @@ import type { Medicamento } from '../api/listas'
 import { Lista } from '../components/Lista'
 
 function validarNome(nome: string) {
-  // Inclui os espaços adicionais reconhecidos pelo str.strip() do Python.
-  // oxlint-disable-next-line eslint/no-control-regex
   if (/^[\p{White_Space}\u001c-\u001f]*$/u.test(nome) || nome.includes('\0')) {
     return 'Informe um texto não vazio e válido.'
   }
