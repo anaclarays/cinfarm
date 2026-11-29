@@ -18,10 +18,17 @@ class ConsultaSchema(SQLAlchemyAutoSchema):
     estabelecimento_id = fields.Integer(
         required=True, strict=True, validate=validate.Range(min=1)
     )
+    paciente_cpf = fields.String(
+        required=True,
+        validate=validate.Regexp(r"\A[0-9]{11}\Z", error="Informe um CPF com 11 dígitos."),
+    )
     supervisor_cpf = fields.String(
         required=False,
         allow_none=True,
         validate=validate.Regexp(r"\A[0-9]{11}\Z", error="Informe um CPF com 11 dígitos."),
+    )
+    data_realizacao = fields.DateTime(
+       required=True
     )
 
 class ConsultaListaSchema(Schema):
@@ -32,7 +39,6 @@ class ErroSchema(Schema):
 
 class ErrosSchema(Schema):
     error = fields.Dict()
-
 
 class ErroValidacaoSchema(Schema):
     error = fields.String()

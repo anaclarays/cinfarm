@@ -1,3 +1,6 @@
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
 from flask import request
 from flask.typing import ResponseReturnValue
 from flask.views import MethodView
@@ -5,6 +8,7 @@ from flask_smorest import Blueprint
 from marshmallow import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from src.pessoa.model import PessoaModel
 
 from ..conf_database import db
 from ..estabelecimento.model import EstabelecimentoModel
@@ -12,6 +16,7 @@ from ..pessoa.profiles import (
     CareProvider, 
     HealthProfessional, 
     Intern,
+    Patient,
 )
 from .model import ConsultaModel
 from .schema import (
@@ -31,12 +36,18 @@ bp = Blueprint(
 
 schema = ConsultaSchema()
 
+FUSO_PADRAO = ZoneInfo("America/Recife")
+DATA_MINIMA = datetime(2000, 1, 1, tzinfo=FUSO_PADRAO)
+TOLERANCIA_RELOGIO = timedelta(minutes=5)
+
 def serialize(consulta: ConsultaModel) -> dict[str, int | str | None]:
     return {
         "consulta_id": consulta.consulta_id,
         "responsavel_atendimento_id": consulta.responsavel_atendimento_id,
         "estabelecimento_id": consulta.estabelecimento_id,
         "supervisor_cpf": consulta.supervisor_cpf,
+        "paciente_cpf": consulta.paciente_cpf,
+        "data_realizacao": consulta.data_realizacao,
     }
 
 @bp.route("/", strict_slashes=False)
@@ -94,6 +105,25 @@ class ConsultaLista(MethodView):
                 HealthProfessional.responsavel_atendimento_id == responsavel_id
             )
         )
+        
+        paciente_cpf = values.get("paciente_cpf")
+        if db.session.get(Patient, paciente_cpf) is None:
+            return {"error": "Paciente não encontrado."}, 404
+
+        data_realizacao = values.get("data_realizacao")
+        if data_realizacao.tzinfo is None:
+             data_realizacao = data_realizacao.replace(tzinfo=FUSO_PADRAO)
+        data_realizacao = data_realizacao.astimezone(UTC)
+        
+        if (data_realizacao > datetime.now(UTC) + TOLERANCIA_RELOGIO):
+            return {"errors": "A data de realização não pode estar no futuro."}, 400
+        elif (data_realizacao < DATA_MINIMA):
+            return {
+                    "errors":
+                        f"A data de realização não pode ser anterior a {DATA_MINIMA:%d/%m/%Y}."
+                    }, 400
+        values["data_realizacao"] = data_realizacao
+        
         supervisor_cpf = values.get("supervisor_cpf")
         if estagiario is not None:
             if not supervisor_cpf:
@@ -112,7 +142,7 @@ class ConsultaLista(MethodView):
                 }, 400
         else:
             return {"error": "O responsável deve ser um estagiário ou profissional de saúde."}, 400
-    
+
         consulta = ConsultaModel(**values)
         db.session.add(consulta)
         try:

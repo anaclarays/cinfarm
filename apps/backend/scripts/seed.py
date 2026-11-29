@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 from src import create_app
@@ -12,6 +12,7 @@ from src.estabelecimento.model import EstabelecimentoModel
 from src.medicamento.model import MedicamentoModel
 from src.pessoa.model import PessoaModel
 from src.pessoa.profiles import CareProvider, HealthProfessional, Intern, Patient
+from src.consulta.model import ConsultaModel
 
 
 MEDICAMENTOS = [
@@ -106,6 +107,24 @@ AGENDAMENTOS = [
 			("Pressão arterial diastólica", "80", time(14, 35)),
 			("Glicemia em jejum", "95", time(14, 40)),
 		],
+	},
+]
+
+
+CONSULTAS = [
+	{
+		"estabelecimento": "Hospital da Várzea",
+		"responsavel_cpf": "11144477735",
+		"supervisor_cpf": None,
+		"paciente_cpf": "52998224725",
+		"data_realizacao": datetime(2026, 11, 10, 14, 30, tzinfo=UTC),
+	},
+	{
+		"estabelecimento": "UBS Boa Viagem",
+		"responsavel_cpf": "16899535009",
+		"supervisor_cpf": "93541134780",
+		"paciente_cpf": "52998224725",
+		"data_realizacao": datetime(2026, 11, 20, 12, 0, tzinfo=UTC),
 	},
 ]
 
@@ -274,6 +293,50 @@ def seed_agendamentos() -> int:
 		criados += 1
 	return criados
 
+def seed_consultas() -> int:
+	criados = 0
+	for dados in CONSULTAS:
+		estabelecimento = db.session.scalar(
+			db.select(EstabelecimentoModel).where(
+				EstabelecimentoModel.nome == dados["estabelecimento"]
+			)
+		)
+		pessoa = db.session.get(PessoaModel, dados["responsavel_cpf"])
+		if estabelecimento is None or pessoa is None:
+			print(f"consulta: pulada ({dados['estabelecimento']} / {dados['responsavel_cpf']} ausente)")
+			continue
+
+		perfil = pessoa.estagiario or pessoa.profissional_saude
+		if perfil is None:
+			print(f"consulta: pulada ({dados['responsavel_cpf']} não é estagiário nem profissional)")
+			continue
+		responsavel_id = perfil.responsavel_atendimento_id
+
+		if (pessoa.estagiario is not None) != (dados["supervisor_cpf"] is not None):
+			raise ValueError("Seed inválido: estagiário exige supervisor; profissional não pode ter.")
+
+		existe = db.session.scalar(
+			db.select(ConsultaModel).where(
+				ConsultaModel.responsavel_atendimento_id == responsavel_id,
+				ConsultaModel.paciente_cpf == dados["paciente_cpf"],
+				ConsultaModel.data_realizacao == dados["data_realizacao"],
+			)
+		)
+		if existe is not None:
+			continue
+
+		db.session.add(
+			ConsultaModel(
+				responsavel_atendimento_id=responsavel_id,
+				estabelecimento_id=estabelecimento.estabelecimento_id,
+				supervisor_cpf=dados["supervisor_cpf"],
+				paciente_cpf=dados["paciente_cpf"],
+				data_realizacao=dados["data_realizacao"],
+			)
+		)
+		criados += 1
+	return criados
+
 
 def run_seed() -> dict[str, int]:
 	resultado = {
@@ -285,6 +348,7 @@ def run_seed() -> dict[str, int]:
 	db.session.flush()
 	resultado["perfis"] = seed_perfis()
 	db.session.flush()
+	resultado["consultas"] = seed_consultas()
 	resultado["agendamentos"] = seed_agendamentos()
 	db.session.commit()
 	return resultado
