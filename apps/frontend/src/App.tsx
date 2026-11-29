@@ -12,8 +12,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncPage)
   }, [])
 
-  const activePage = pages[page]
-  const { title, Component } = activePage
+	const { title, description } = pages[page]
+	const Component = 'Component' in pages[page] ? pages[page].Component : undefined	
 
   useEffect(() => {
     document.title = `${title} | CinFarm`
@@ -28,7 +28,7 @@ export default function App() {
             <h1>{title}</h1>
             {'description' in activePage && <p>{activePage.description}</p>}
           </header>
-          <Component key={page} />
+					{Component ? <Component key={page} title='' description='' /> : <p>Página em construção.</p>}
         </div>
       </main>
     </div>
