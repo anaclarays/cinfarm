@@ -12,8 +12,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncPage)
   }, [])
 
-  const configuration = pages[page]
-  const { title, description, Component } = configuration
+
+	const { title, description } = pages[page]
+	const Component = 'Component' in pages[page] ? pages[page].Component : undefined	
 
   useEffect(() => {
     document.title = `${title} | CinFarm`
@@ -24,13 +25,11 @@ export default function App() {
       <Sidebar page={page} />
       <main className="workspace">
         <div className="content">
-          {!('customHeader' in configuration) && (
-            <header className="page-header">
-              <h1>{title}</h1>
-              <p>{description}</p>
-            </header>
-          )}
-          <Component key={page} title={title} description={description} />
+          <header className="page-header">
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </header>
+          {Component ? <Component key={page} /> : <p>Página em construção.</p>}
         </div>
       </main>
     </div>
