@@ -1,7 +1,8 @@
 import { Agenda } from './pages/Agenda'
+
+import { Medicamentos } from './pages/Medicamentos'
+import { Estabelecimentos } from './pages/Operacional'
 import { Estabelecimentos } from './pages/Estabelecimentos'
-import { Medicamentos } from './pages/Operacional'
-import { Pessoas } from './pages/Pessoas'
 import { RealizarAgendamento } from './pages/RealizarAgendamento'
 import { VisaoGeral } from './pages/VisaoGeral'
 
@@ -28,8 +29,7 @@ export const pages = {
     Component: Pessoas,
 	},
   medicamentos: {
-    title: 'Medicamentos',
-    description: 'Consulte os medicamentos cadastrados no sistema.',
+    title: 'Controle de Medicamentos',
     Component: Medicamentos,
   },
   estabelecimentos: {

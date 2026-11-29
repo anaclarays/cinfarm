@@ -12,7 +12,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncPage)
   }, [])
 
-
 	const { title, description } = pages[page]
 	const Component = 'Component' in pages[page] ? pages[page].Component : undefined	
 
@@ -27,7 +26,7 @@ export default function App() {
         <div className="content">
           <header className="page-header">
             <h1>{title}</h1>
-            <p>{description}</p>
+            {'description' in activePage && <p>{activePage.description}</p>}
           </header>
 					{Component ? <Component key={page} title='' description='' /> : <p>Página em construção.</p>}
         </div>
