@@ -24,10 +24,10 @@ export default function App() {
       <Sidebar page={page} />
       <main className="workspace">
         <div className="content">
-          <header className="page-header">
-            <h1>{title}</h1>
-            {'description' in activePage && <p>{activePage.description}</p>}
-          </header>
+        <header className="page-header">
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </header>
 					{Component ? <Component key={page} title='' description='' /> : <p>Página em construção.</p>}
         </div>
       </main>

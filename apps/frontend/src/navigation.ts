@@ -1,35 +1,39 @@
 import { Agenda } from './pages/Agenda'
-
 import { Medicamentos } from './pages/Medicamentos'
-import { Estabelecimentos } from './pages/Operacional'
 import { Estabelecimentos } from './pages/Estabelecimentos'
 import { RealizarAgendamento } from './pages/RealizarAgendamento'
+import { Pessoas } from './pages/Pessoas'
 import { VisaoGeral } from './pages/VisaoGeral'
 
 export const pages = {
 	'visao-geral': {
 		title: 'Visão Geral',
 		description: "Acomponhe em números todas as entidades cadastradas",
+    customHeader: false,
 		Component: VisaoGeral
 	},
   agenda: {
     title: 'Agenda',
-    description: 'Acompanhe os próximos agendamentos de consultas.',
+		description: 'Acompanhe os próximos agendamentos de consultas.',
+    customHeader: false,
     Component: Agenda,
   },
   'realizar-agendamento': {
     title: 'Realizar Agendamento',
-    description:
-      'Cadastre um novo agendamento com suas medições clínicas e tipos de parâmetro.',
+		description: 'Cadastre um novo agendamento com suas medições clínicas e tipos de parâmetro.',
+    customHeader: false,
     Component: RealizarAgendamento,
 	},
 	pessoas: {
 		title: 'Pessoas',
-    description: 'Consulte as pessoas cadastradas e adicione novas no sistema.',
+		description: 'Consulte as pessoas cadastradas e adicione novas no sistema.',
+    customHeader: false,
     Component: Pessoas,
 	},
   medicamentos: {
-    title: 'Controle de Medicamentos',
+		title: 'Controle de Medicamentos',
+		description: 'Consulte os medicamentos cadastrados',
+    customHeader: false,
     Component: Medicamentos,
   },
   estabelecimentos: {
@@ -46,5 +50,5 @@ export function getPage(): Page {
 
 	const slug = window.location.hash.slice(1)
 	const page = (pages as Record<string, { Component?: unknown }>)[slug]
-	return page?.Component ? (slug as Page) : 'agenda'
+	return page?.Component ? (slug as Page) : 'visao-geral'
 }
