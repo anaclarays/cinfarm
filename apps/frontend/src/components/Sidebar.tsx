@@ -7,6 +7,7 @@ import {
   ClipboardList,
   HeartPulse,
   Pill,
+  Stethoscope,
   UsersRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -18,6 +19,7 @@ const primaryLinks = [
 	{ page: 'visao-geral', icon: Layers2},
   { page: 'agenda', icon: CalendarDays },
 	{ page: 'realizar-agendamento', icon: CalendarPlus },
+  { page: 'consultas', icon: Stethoscope },
 	{ page: 'pessoas', icon: UsersRound},
 ] satisfies NavItem[]
 

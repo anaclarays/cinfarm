@@ -1,3 +1,4 @@
+import type { Consulta } from './consulta'
 import type { Estabelecimento } from './estabelecimento'
 
 export type Agendamento = {
@@ -13,12 +14,16 @@ export type Pessoa = {
   name: string
   telephone: string
   perfil: 'paciente' | 'profissional_saude' | 'estagiario' | null
+  responsavel_atendimento_id?: number
+  profissional_saude?: { responsavel_atendimento_id?: number } | null
+  estagiario?: { responsavel_atendimento_id?: number } | null
 }
 
 export type Medicamento = { medicamento_id: number; nome_medicamento: string }
 
 export type ListaApi = {
   agendamento: { key: 'agendamentos'; row: Agendamento }
+  consulta: { key: 'consultas'; row: Consulta }
   pessoa: { key: 'All people'; row: Pessoa }
   medicamento: { key: 'medicamentos'; row: Medicamento }
   estabelecimento: { key: 'estabelecimentos'; row: Estabelecimento }
