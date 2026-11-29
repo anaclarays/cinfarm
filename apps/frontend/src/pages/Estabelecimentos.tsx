@@ -473,7 +473,7 @@ function FormularioEstabelecimento({
             >
               <label htmlFor={id}>
                 {label}
-                {obrigatorio ? '' : ' (opcional)'}
+                {obrigatorio ? ' *' : ''}
               </label>
               {campo === 'tipo_atendimento' || campo === 'estado' ? (
                 <select {...props}>
